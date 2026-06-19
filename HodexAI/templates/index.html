@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HODEX AI - Siber Asistan Kontrol Merkezi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Arka plan Siber Ağ Efekti -->
+    <div class="cyber-grid"></div>
+    
+    <!-- Üst Dekoratif Bar -->
+    <header class="hud-header">
+        <div class="hud-header-left" style="display:flex; align-items:center; gap:15px;">
+            <!-- Çan / Bildirim İkonu (Güncelleme Rozetli) -->
+            <div id="update-bell-container" class="notification-bell has-update" onclick="showUpdateNotification()" title="Sistem Güncellemelerini Kontrol Et">
+                <i class="fa-solid fa-bell bell-icon"></i>
+                <span class="bell-badge">1</span>
+                <div class="bell-radar-wave"></div>
+            </div>
+            <div>
+                <span class="hud-tag">SİSTEM: HODEX AI v1.0</span>
+                <span class="hud-subtag">WİNDOWS ENTEGRASYON MODÜLÜ</span>
+            </div>
+        </div>
+        <div class="hud-header-center">
+            <div class="cyber-line-left"></div>
+            <h1 class="ai-title"><i class="fa-solid fa-microchip glow-icon"></i> HODEX AI CORE</h1>
+            <div class="cyber-line-right"></div>
+        </div>
+        <div class="hud-header-right">
+            <button id="btn-about" class="hud-btn"><i class="fa-solid fa-shield-halved" style="color:#highlight;"></i> Hakkımızda</button>
+            <button id="btn-memories" class="hud-btn"><i class="fa-solid fa-brain"></i> Hafıza / Takvim</button>
+            <button id="btn-settings" class="hud-btn"><i class="fa-solid fa-gear"></i> Yapılandırma</button>
+            <span class="status-indicator active"><span class="dot"></span>AKTİF</span>
+        </div>
+    </header>
+
+    <!-- Ana Gövde Grid -->
+    <main class="hud-container">
+        
+        <!-- SOL PANEL: Saat, Hava Durumu, Ses Komut Merkezi -->
+        <aside class="panel-left">
+            <!-- Saat / Tarih Kutusu -->
+            <div class="hud-box time-box">
+                <div class="time-display" id="live-time">14:32</div>
+                <div class="date-display" id="live-date">SALI, 16 HAZİRAN 2026</div>
+            </div>
+
+            <!-- Konum & Hava Durumu Kutusu -->
+            <div class="hud-box weather-box">
+                <div class="box-header">
+                    <span>KAYSERİ, TÜRKİYE</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="weather-main">
+                    <i class="fa-solid fa-cloud-sun weather-icon"></i>
+                    <div class="temp-info">
+                        <span class="temperature">19°C</span>
+                        <span class="condition">Parçalı Bulutlu / Güneşli</span>
+                    </div>
+                </div>
+                <div class="weather-details">
+                    <span><i class="fa-solid fa-droplet"></i> NEM: %64</span>
+                    <span><i class="fa-solid fa-wind"></i> RÜZGAR: 15km/h</span>
+                </div>
+                <!-- 3 Günlük Tahmin -->
+                <div class="forecast-container">
+                    <div class="forecast-item">
+                        <span class="f-day">YARIN</span>
+                        <i class="fa-solid fa-cloud-sun"></i>
+                        <span class="f-temp">18°C</span>
+                    </div>
+                    <div class="forecast-item">
+                        <span class="f-day">PERŞEMBE</span>
+                        <i class="fa-solid fa-cloud"></i>
+                        <span class="f-temp">16°C</span>
+                    </div>
+                    <div class="forecast-item">
+                        <span class="f-day">CUMA</span>
+                        <i class="fa-solid fa-sun"></i>
+                        <span class="f-temp">21°C</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sesli Komut Dinleme Çubuğu -->
+            <div class="hud-box voice-box">
+                <div class="box-title">VOICE COMMAND BAR</div>
+                <div class="voice-center">
+                    <div class="mic-wave-container" id="mic-trigger">
+                        <div class="sound-wave wave-1"></div>
+                        <div class="sound-wave wave-2"></div>
+                        <div class="mic-btn">
+                            <i class="fa-solid fa-microphone"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="voice-status" id="voice-status-text">SESLİ KOMUT İÇİN TIKLAYIN...</div>
+                
+                <!-- Hızlı Aksiyon Kısayolları -->
+                <div class="quick-actions">
+                    <div class="box-title" style="font-size: 10px; margin-top:10px;">KOMUT GİRİŞİ KISAYOLLARI</div>
+                    <div class="quick-btn-grid">
+                        <button class="q-btn" onclick="sendQuickCommand('Chrome aç')"><i class="fa-brands fa-chrome"></i> Chrome</button>
+                        <button class="q-btn" onclick="sendQuickCommand('WhatsApp aç')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+                        <button class="q-btn" onclick="sendQuickCommand('Not defteri aç')"><i class="fa-solid fa-file-lines"></i> Not Defteri</button>
+                        <button class="q-btn" onclick="sendQuickCommand('Yapay Zeka hakkında araştırma yap ve PDF hazırla')"><i class="fa-solid fa-file-pdf"></i> Özet PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sosyal Medya Hesapları Kutusu -->
+            <div class="hud-box social-box">
+                <div class="box-title">SOSYAL MEDYA HESAPLARI</div>
+                <div class="social-btn-grid" style="display:flex; flex-direction:column; gap:10px; margin-top:15px;">
+                    
+                    <!-- YouTube (Aktif) -->
+                    <a href="https://www.youtube.com/channel/UCg_2_8rMVjw9N1VKn295cvg" target="_blank" class="social-btn yt-btn" title="YouTube kanalımıza git">
+                        <div>
+                            <i class="fa-brands fa-youtube" style="color:#ff5555; font-size:18px;"></i> <b>YouTube Kanalı</b>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:12px; color:var(--text-muted);"></i>
+                    </a>
+                    
+                    <!-- Instagram (Geliştirme Aşamasında) -->
+                    <button class="social-btn dev-btn" onclick="alert('Instagram sayfamız şu anda Geliştirme Aşamasında! Çok yakında aktif olacaktır.')">
+                        <div>
+                            <i class="fa-brands fa-instagram" style="color:#ffb86c; font-size:18px;"></i> <b>Instagram</b>
+                        </div>
+                        <span class="dev-badge">Geliştirme Aşamasında</span>
+                    </button>
+
+                    <!-- İletişim Mail (Geliştirme Aşamasında) -->
+                    <button class="social-btn dev-btn" onclick="alert('İletişim Mail altyapımız şu anda Geliştirme Aşamasında! Çok yakında aktif olacaktır.')">
+                        <div>
+                            <i class="fa-solid fa-envelope" style="color:#00f0ff; font-size:18px;"></i> <b>İletişim Mail</b>
+                        </div>
+                        <span class="dev-badge">Geliştirme Aşamasında</span>
+                    </button>
+
+                </div>
+            </div>
+        </aside>
+
+        <!-- ORTA PANEL: AI Core Reaktor, Canlı Teşhisler, Sohbet Ekranı -->
+        <section class="panel-center">
+            
+            <!-- AI Core Grafik Görseli -->
+            <div class="ai-core-container">
+                <div class="radar-circle circle-outer"></div>
+                <div class="radar-circle circle-middle"></div>
+                <div class="radar-circle circle-inner"></div>
+                <div class="core-globe">
+                    <span class="core-text">AI CORE</span>
+                    <span class="core-sub">HODEX v1.0</span>
+                </div>
+                <div class="scanning-line"></div>
+                <div class="data-nodes">
+                    <div class="node n1"><i class="fa-solid fa-lock"></i> %100 GÜVENLİ</div>
+                    <div class="node n2"><i class="fa-solid fa-network-wired"></i> N8N AKTİF</div>
+                    <div class="node n3"><i class="fa-solid fa-bolt"></i> GEMINI 1.5</div>
+                </div>
+            </div>
+
+            <div class="core-status-badge">
+                SİSTEM DURUMU: <span class="highlight">AKTİF</span>
+            </div>
+
+            <!-- Canlı Bilgisayar Teşhisleri (CPU/RAM/Disk) -->
+            <div class="system-stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">CPU YÜKÜ</span>
+                    <div class="stat-bar"><div class="fill" id="stat-cpu"></div></div>
+                    <span class="stat-val" id="stat-cpu-val">%5</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">BELLEK (RAM)</span>
+                    <div class="stat-bar"><div class="fill" id="stat-ram"></div></div>
+                    <span class="stat-val" id="stat-ram-val">4.2/16 GB</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">DEPOLAMA</span>
+                    <div class="stat-bar"><div class="fill" id="stat-disk"></div></div>
+                    <span class="stat-val" id="stat-disk-val">%45</span>
+                </div>
+            </div>
+
+            <!-- Sohbet / Diyalog Kutusu -->
+            <div class="chat-dialogue-box">
+                <div class="chat-header">
+                    <span><i class="fa-solid fa-terminal"></i> HODEX AI - İLETİŞİM KONSOLU</span>
+                    <div class="tts-toggle" onclick="toggleTTS()" title="Sesli Yanıt Okuma">
+                        <i id="tts-icon" class="fa-solid fa-volume-high active"></i>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="msg ai-msg">
+                        <span class="msg-author">HODEX AI:</span>
+                        <span class="msg-text">{{ config.user_name }} hoş geldin. Sana nasıl yardımcı olabilirim?</span>
+                    </div>
+                </div>
+                <div class="executed-actions-tray" id="actions-tray">
+                    <!-- Gerçekleşen arka plan eylemleri buraya hap şeklinde düşer -->
+                </div>
+            </div>
+
+            <!-- Mesaj Giriş Barı -->
+            <div class="chat-input-container">
+                <input type="text" id="chat-input" placeholder="MESAJINIZI VEYA KOMUTUNUZU YAZIN... (Örn: Hesap makinesini aç)">
+                <button id="btn-toggle-mic" class="mic-toggle-btn closed" onclick="manualMicToggle()" title="Arka planda kesintisiz dinlemeyi aç/kapat">
+                    <i class="fa-solid fa-microphone-slash"></i> MİKROFON: KAPALI
+                </button>
+                <button class="send-btn" id="btn-send"><i class="fa-solid fa-paper-plane"></i> GÖNDER</button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: Hafıza ve Takvim Yöneticisi -->
+    <div class="hud-modal" id="modal-memories">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-brain"></i> HODEX Hafıza ve Takvim Kayıtları</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-tabs">
+                    <button class="tab-btn active" onclick="switchModalTab('memory-sec')"><i class="fa-solid fa-database"></i> Kalıcı Hatıralar</button>
+                    <button class="tab-btn" onclick="switchModalTab('calendar-sec')"><i class="fa-solid fa-calendar-days"></i> Takvim Etkinlikleri</button>
+                    <button class="tab-btn" onclick="switchModalTab('pdf-sec')"><i class="fa-solid fa-file-pdf"></i> Oluşturulan PDF Raporlar</button>
+                </div>
+                
+                <!-- Hafıza Sekmesi -->
+                <div id="memory-sec" class="tab-content active">
+                    <div class="add-bar">
+                        <input type="text" id="mem-add-input" placeholder="Hafızaya yeni bir bilgi kazı... (Örn: Patronumun adı Kemal)">
+                        <button class="hud-btn" onclick="manuallyAddMemory()"><i class="fa-solid fa-plus"></i> Ekle</button>
+                    </div>
+                    <div class="data-list" id="memory-list">
+                        <!-- JS ile dolar -->
+                    </div>
+                </div>
+
+                <!-- Takvim Sekmesi -->
+                <div id="calendar-sec" class="tab-content">
+                    <div class="add-bar">
+                        <input type="date" id="cal-date">
+                        <input type="time" id="cal-time">
+                        <input type="text" id="cal-desc" placeholder="Etkinlik detayı..." style="flex:2;">
+                        <button class="hud-btn" onclick="manuallyAddCalendar()"><i class="fa-solid fa-plus"></i> Ekle</button>
+                    </div>
+                    <div class="data-list" id="calendar-list">
+                        <!-- JS ile dolar -->
+                    </div>
+                </div>
+
+                <!-- PDF Sekmesi -->
+                <div id="pdf-sec" class="tab-content">
+                    <p style="color:#8892b0; margin-bottom:15px;">Araştırmalar sonucunda HODEX tarafından hazırlanan profesyonel PDF raporları "Hazirlanan_PDFler" klasöründe saklanmaktadır.</p>
+                    <div class="data-list" id="pdf-list">
+                        <div class="list-item">
+                            <span><i class="fa-solid fa-file-pdf" style="color:#ff5555;"></i> Örnek_Yapay_Zeka_Raporu_2026.pdf</span>
+                            <button class="hud-btn-danger" onclick="alert('Raporları projenin Hazirlanan_PDFler klasöründe bulabilirsiniz.')"><i class="fa-solid fa-folder-open"></i> Klasörü Aç</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Yapılandırma ve API Ayarları -->
+    <div class="hud-modal" id="modal-settings">
+        <div class="modal-content" style="width:780px;">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-gear"></i> Yapılandırma ve Sistem Bağlantıları</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                
+                <!-- 📘 İLK KEZ GİRENLER İÇİN ADIM ADIM DETAYLI API KEY REHBERİ -->
+                <div class="api-guide-box">
+                    <h3 class="guide-title"><i class="fa-solid fa-book-open-reader" style="color:#00f0ff;"></i> HODEX AI Nasıl Çalıştırılır? (Ücretsiz API Key Alma Rehberi)</h3>
+                    <p class="guide-intro">HODEX, otonom zeka gücünü Google'ın en gelişmiş yapay zeka beyni olan <b>Gemini</b> modellerinden alır. Asistanınızı tamamen ücretsiz ve kesintisiz çalıştırmak için aşağıdaki 4 basit adımı uygulayın:</p>
+                    
+                    <ol class="guide-steps">
+                        <li>
+                            <span class="step-num">1</span>
+                            <div class="step-text">
+                                <b>Google AI Studio'ya Giriş Yapın:</b><br>
+                                Tarayıcınızdan <a href="https://aistudio.google.com/" target="_blank" class="cyber-link">https://aistudio.google.com/</a> adresine tıklayın. (Herhangi bir Gmail veya Google hesabınızla anında, ücretsiz ve şifresiz giriş yapabilirsiniz).
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-num">2</span>
+                            <div class="step-text">
+                                <b>Get API Key (Anahtar Al) Bölümüne Tıklayın:</b><br>
+                                Google AI Studio ana ekranı açıldığında, sol taraftaki menüde yer alan <b>"Get API Key"</b> başlığına veya ortadaki anahtar butonuna tıklayın.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-num">3</span>
+                            <div class="step-text">
+                                <b>Yeni Bir API Anahtarı Oluşturun:</b><br>
+                                Açılan sayfada mavi renkli <b>"Create API Key"</b> butonuna basın. (Eğer sorarsa 'Create API key in a new project' seçeneğini işaretleyin). Saniyeler içinde karşınıza <span style="font-family:monospace; color:#64ffda;">AIzaSy...</span> ile başlayan çok uzun bir şifre çıkacaktır. Bu şifrenin hemen yanındaki <b>Copy</b> (Kopyala) tuşuna basarak kopyalayın.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-num">4</span>
+                            <div class="step-text">
+                                <b>HODEX AI Sistemini Aktive Edin:</b><br>
+                                Kopyaladığınız o uzun şifreyi hemen aşağıdaki <b>"Google AI Studio (Gemini) API Key"</b> kutucuğuna yapıştırın, Sahip / Kullanıcı Adı kısmına kendi isminizi yazın ve <b>AYARLARI KAYDET</b> tuşuna basın. Tebrikler, HODEX AI artık tamamen emrinizde!
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="settings-group" style="margin-top:20px;">
+                    <label for="set-api-key"><i class="fa-solid fa-key"></i> Google AI Studio (Gemini) API Key: <span style="color:#ff5555; font-size:12px;">(Zorunlu)</span></label>
+                    <input type="password" id="set-api-key" placeholder="AI Studio'dan aldığınız API anahtarını buraya yapıştırın...">
+                    <small>Need a key? Get one from <a href="https://aistudio.google.com/" target="_blank" class="cyber-link">Google AI Studio</a>.</small>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-model"><i class="fa-solid fa-bolt"></i> Aktif Yapay Zeka Modeli: <span style="color:#8892b0; font-size:12px;">(İsteğe Bağlı)</span></label>
+                    <select id="set-model" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 12px; color: #fff; font-family: monospace; outline:none;">
+                        <option value="gemini-1.5-flash-latest" style="background:#020c1b; color:#fff;">gemini-1.5-flash-latest (Tavsiye Edilen)</option>
+                        <option value="gemini-pro" style="background:#020c1b; color:#fff;">gemini-pro (Geniş Uyumlu v1)</option>
+                        <option value="gemini-1.5-pro-latest" style="background:#020c1b; color:#fff;">gemini-1.5-pro-latest (Gelişmiş Hafıza)</option>
+                        <option value="gemini-1.5-flash" style="background:#020c1b; color:#fff;">gemini-1.5-flash</option>
+                    </select>
+                    <small style="color:#8892b0;">Eğer 404 Model hatası alıyorsanız buradan <b style="color:#00f0ff;">gemini-pro</b> veya <b style="color:#00f0ff;">gemini-1.5-flash-latest</b> seçin.</small>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-voice"><i class="fa-solid fa-microphone-lines"></i> Yapay Zeka Ses Persona (TTS): <span style="color:#8892b0; font-size:12px;">(İsteğe Bağlı)</span></label>
+                    <select id="set-voice" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 12px; color: #fff; font-family: monospace; outline:none;">
+                        <option value="alpha" style="background:#020c1b; color:#fff;">🤖 ALPHA-1 (Tavsiye Edilen Ses)</option>
+                        <option value="human" style="background:#020c1b; color:#fff;">🌟 HODEX NEURAL (Ultra İnsancıl Stüdyo Sesi)</option>
+                        <option value="jarvis" style="background:#020c1b; color:#fff;">🤖 JARVIS (Robotik ve Tok Erkek Sesi)</option>
+                        <option value="friday" style="background:#020c1b; color:#fff;">🤖 FRIDAY (Robotik Kadın Sesi)</option>
+                    </select>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-user-name"><i class="fa-solid fa-user"></i> Sahip / Kullanıcı Adı: <span style="color:#ff5555; font-size:12px;">(Zorunlu)</span></label>
+                    <input type="text" id="set-user-name" placeholder="Örn: Hacı Osman">
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-location"><i class="fa-solid fa-location-dot"></i> Varsayılan Şehir / Konum: <span style="color:#8892b0; font-size:12px;">(İsteğe Bağlı)</span></label>
+                    <input type="text" id="set-location" placeholder="Örn: Kayseri, Türkiye">
+                </div>
+
+                <div class="settings-group">
+                    <label><i class="fa-solid fa-network-wired"></i> n8n Otomasyon Webhook URL Bağlantıları: <span style="color:#8892b0; font-size:12px;">(İsteğe Bağlı)</span></label>
+                    <div id="n8n-hooks-list">
+                        <!-- JS ile dolar -->
+                    </div>
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <input type="text" id="n8n-key" placeholder="Otomasyon Adı (Örn: fatura_gonder)">
+                        <input type="text" id="n8n-url" placeholder="Webhook URL (https://n8n...)" style="flex:2;">
+                        <button class="hud-btn" onclick="addN8nHook()"><i class="fa-solid fa-plus"></i> Webhook Ekle</button>
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="margin-top:25px; display:flex; justify-content:flex-end;">
+                    <button class="hud-btn" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> AYARLARI KAYDET</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Hakkımızda ve Siber Güvenlik -->
+    <div class="hud-modal" id="modal-about">
+        <div class="modal-content" style="width: 850px; max-width: 95%;">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-shield-halved"></i> HODEX Yazılım - Sistem Felsefesi ve Güvenlik Protokolü</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                
+                <!-- Bölüm 1: Hodex Yazılım Nedir? -->
+                <div class="about-section">
+                    <div class="about-sec-header">
+                        <i class="fa-solid fa-microchip style-icon"></i>
+                        <h3>HODEX YAZILIM NEDİR?</h3>
+                    </div>
+                    <div class="about-sec-content">
+                        <p><b>HODEX Yazılım</b>, kullanıcıların Windows işletim sistemli kişisel bilgisayarlarıyla olan günlük etkileşimini kökünden değiştirmek ve kolaylaştırmak amacıyla tasarlanmış, yapay zeka ve tam otonom robotik süreç entegrasyonuna sahip yeni nesil bir siber işletim merkezidir.</p>
+                        
+                        <p>Geleneksel sohbet botlarının (chatbot) aksine HODEX AI, sadece sorulara metin yanıtları veren pasif bir asistan değildir. Bilgisayarınızın arka planında aktif olarak çalışan izole bir Python yapay zeka çekirdeği ile entegre edilmiş sanal bir hayalet bilgisayar operatörüdür.</p>
+                        
+                        <p>Gücünü Google'ın en gelişmiş büyük dil modellerinden (Gemini 1.5) alan HODEX; bilgisayarınızda yerel masaüstü uygulamalarını başlatabilir, internet tarayıcınız üzerinden BiP, WhatsApp, Telegram, Instagram gibi iletişim kanallarını tam otonom olarak yönetebilir, geniş ve karmaşık araştırmaları harika bir sayfa düzeniyle profesyonel PDF raporlarına dönüştürebilir ve n8n otomasyon kurgularınızı anında tetikleyebilir.</p>
+                        
+                        <p>Ayrıca kendisine verilen özel hatıraları ve takvim notlarını kalıcı yerel veritabanında saklayarak gelişmiş bir sistem bilincine ve uzun vadeli hafızaya (Long-term Memory) sahip olur. Hem otonom ses tanıma motoruyla konuştuklarınızı eller serbest şekilde dinler, hem de üstün stüdyo kalitesindeki Neural ses motoruyla sizinle bir insan gibi akıcı, doğal ve dostça konuşur.</p>
+                    </div>
+                </div>
+
+                <div class="about-divider"></div>
+
+                <!-- Bölüm 2: Güvenlik -->
+                <div class="about-section">
+                    <div class="about-sec-header">
+                        <i class="fa-solid fa-lock style-icon" style="color: #ff5555;"></i>
+                        <h3 style="color: #ff5555;">SİBER GÜVENLİK VE TAM MAHREMİYET PROTOKOLÜ</h3>
+                    </div>
+                    <div class="about-sec-content">
+                        <p><b>HODEX Yazılım</b> olarak, siber dünyadaki en kritik unsurun <b>"Kullanıcı Veri Mahremiyeti ve İşletim Sistemi Güvenliği"</b> olduğunun bilincindeyiz. HODEX AI asistanınız, bilgisayarınızda en üst düzey koruma ve izole yetki (Sandboxed Execution) protokolleriyle çalışacak şekilde zırhlandırılmıştır.</p>
+                        
+                        <p>İşte HODEX AI'ı siber güvenlik alanında eşsiz ve %100 güvenli kılan temel mimari prensipler:</p>
+
+                        <div class="security-features-grid">
+                            <div class="sec-feat-box">
+                                <h4><i class="fa-solid fa-server"></i> Yerel Veritabanı (Offline Drive)</h4>
+                                <p>Kaydettiğiniz tüm özel hatıralarınız, şahsi notlarınız, takvim etkinlikleriniz ve ayarlarınız (config.json ve hodex_memory.db) sadece kendi kişisel Windows bilgisayarınızın sabit diskinde şifrelenmiş olarak saklanır. Hiçbir şahsi veriniz dış sunuculara veya bulut depolama merkezlerine ASLA gönderilmez.</p>
+                            </div>
+                            <div class="sec-feat-box">
+                                <h4><i class="fa-solid fa-filter"></i> Deterministik Komut Denetimi</h4>
+                                <p>Arka plandaki Python motoru, yapay zekanın kararlarını katı bir eylem filtresinden (Interceptor) geçirir. Yalnızca sizin açıkça yetki verdiğiniz white-list uygulamalar tetiklenebilir. Sistem dosyalarını silme veya kritik OS ayarlarını değiştirme yetkisi tamamen kısıtlanmıştır.</p>
+                            </div>
+                            <div class="sec-feat-box">
+                                <h4><i class="fa-solid fa-desktop"></i> Şeffaf Otonom Hareket</h4>
+                                <p>HODEX, BiP veya WhatsApp üzerinden otonom mesaj gönderirken ya da arama yaparken Klavye/Fare simülasyon motorunu kullanır. Bu işlem, tamamen ekranda sizin gözlerinizin önünde ve %100 şeffaf bir şekilde gerçekleşir. Arka planda gizli hiçbir bağlantı yürütülmez.</p>
+                            </div>
+                            <div class="sec-feat-box">
+                                <h4><i class="fa-solid fa-shield-virus"></i> Askeri Standartlarda Şifreleme</h4>
+                                <p>Google AI Studio API anahtarınız arayüzde tamamen şifreli (Password Protected) alanlarda işlenir ve dış ağlarla olan iletişim yalnızca üst düzey HTTPS (TLS 1.3) şifreleme protokolüyle sağlanır. HODEX AI, dışa kapalı ve siber tehditlere karşı tam korumalı bir yapay zeka kalesidir.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Güncelleme (Update) Çan Bildirimi -->
+    <div class="hud-modal" id="modal-update">
+        <div class="modal-content" style="width: 600px; max-width: 90%; border-color: #ffb86c; box-shadow: 0 0 50px rgba(255,184,108,0.3);">
+            <div class="modal-header" style="background: rgba(255,184,108,0.15); border-bottom-color: #ffb86c;">
+                <h2 style="color: #fff;"><i class="fa-solid fa-bell" style="color: #ffb86c;"></i> HODEX AI - SİSTEM GÜNCELLEMELERİ</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 30px; text-align: center;">
+                <div style="font-size: 64px; color: #ffb86c; margin-bottom: 15px; animation: pulseBadge 1s infinite;">
+                    <i class="fa-solid fa-rocket"></i>
+                </div>
+                <h3 style="font-family: var(--font-heading); font-size: 22px; color: #fff; margin-bottom: 15px;">HODEX AI YAYINA HAZIRLANIYOR</h3>
+                <p style="font-size: 15px; color: var(--text-main); margin-bottom: 25px; line-height: 1.6;">
+                    HODEX AI asistanınız şu anda son geliştirme ve paketleme aşamasındadır.<br><br>
+                    Uygulamamız çok yakında resmi <b>GitHub</b> sayfamız üzerinden açık kaynak olarak tüm dünyaya yayınlanacaktır. Güncelleme linkleri yayın esnasında buraya eklenecektir.
+                </p>
+                
+                <div style="display: flex; justify-content: center; gap: 15px;">
+                    <button class="send-btn" onclick="dismissUpdateBell()" style="padding: 14px 30px; font-size: 14px;">
+                        <i class="fa-solid fa-check"></i> Anladım / Rozeti Gizle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ses Efektleri / Bildirim Sesi (Opsiyonel) -->
+    <audio id="sound-open" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+    <audio id="sound-success" src="https://assets.mixkit.co/active_storage/sfx/1103/1103-preview.mp3" preload="auto"></audio>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
